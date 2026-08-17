@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material de Apoio — acervo</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card-bg: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --navy: #14285a;
+    --navy-soft: #eef1fa;
+    --border: #e5e5e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c;
+      --card-bg: #1c2028;
+      --text: #e8e8e6;
+      --muted: #9aa0aa;
+      --navy: #7d93e0;
+      --navy-soft: #1e2536;
+      --border: #2b303a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    padding: 3.5rem 1.5rem 2rem;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.9rem;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .item:last-child { border-bottom: none; }
+  .item .label {
+    font-weight: 600;
+  }
+  .item .sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .item .arrow {
+    color: var(--navy);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding-bottom: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Material de Apoio — acervo</h1>
+  <p>Apostilas e resoluções de exercícios organizadas por disciplina.</p>
+</header>
+
+<main>
+  <div class="card">
+    <a class="item" href="https://material-de-apoio-acervo.github.io/MAT01354-calculo-geometria-analitica-II-A/">
+      <div>
+        <div class="label">Cálculo e Geometria Analítica II-A</div>
+        <div class="sub">MAT01354 · IME-UFRGS</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</main>
+
+<footer>
+  Novas disciplinas são adicionadas aqui conforme o material é produzido.
+</footer>
+
+</body>
+</html>
