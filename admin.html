@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administração dos fóruns</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
+<style>
+:root{--bg:#0a0c0f;--surface:#101318;--line:#1c2027;--line2:#2a2f38;--text:#e9ecf1;--muted:#8b93a1;--ad:#b79cff;--ed:#ffb020;--ee:#35d3a6;--danger:#ff7b72;--ok:#7ee0a8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:var(--text);background:none;border:1px solid var(--line2);border-radius:6px;padding:8px 14px}
+button:hover{border-color:var(--muted)}
+.pri{background:var(--ad);border-color:var(--ad);color:#150a33;font-weight:600}
+.sm{padding:5px 10px;font-size:13px}
+.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line2))}
+input,select{font:inherit;font-size:14px;padding:9px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);color:var(--text)}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+.top b{letter-spacing:-.01em}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.tag.ED{color:var(--ed);border-color:color-mix(in srgb,var(--ed) 50%,transparent)}
+.tag.EE{color:var(--ee);border-color:color-mix(in srgb,var(--ee) 50%,transparent)}
+.tag.bl{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:7px 14px;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 16px;color:var(--muted);white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--ad)}
+.tabs i{font-style:normal;font-family:var(--mono);font-size:11px;margin-left:6px;color:var(--danger)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card .n{font-family:var(--mono);font-size:30px;letter-spacing:-.03em}
+.card .l{font-size:13px;color:var(--muted)}
+h2{font-size:18px;margin:0 0 14px;letter-spacing:-.02em}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.bar input{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;font-family:var(--mono);letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.msg.rm{opacity:.55}
+.msg .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:13px}
+.msg .h .when{margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:12px}
+.msg .t{margin:4px 0 10px}
+.ctx{font-size:13px;color:var(--muted);border-left:2px solid var(--line2);padding-left:10px;margin-bottom:8px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:8px}
+.log{font-size:14px}
+.log div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log .w{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;min-width:150px}
+.login{max-width:420px;margin:12vh auto;padding:0 24px;text-align:center}
+.login h1{font-size:26px;letter-spacing:-.02em;margin:0 0 8px}
+.login p{color:var(--muted);margin:0 0 24px}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:24px;max-width:460px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 10px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+dialog input{width:100%;margin-top:10px}
+
+@media (max-width:760px){table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:10px;background:var(--surface)}td{border:0;padding:4px 6px}td::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font-family:Roboto,Arial,sans-serif;font-weight:500;font-size:14px;letter-spacing:.25px;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.gbtn:hover{background:#f8f8f8;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gbtn:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
+</style></head><body>
+
+<div id="app"></div>
+<dialog id="dg"><h3 id="dg-t"></h3><div id="dg-b" class="muted"></div><input id="dg-i" type="text" maxlength="200"><div class="row"><button type="button" id="dg-n">Cancelar</button><button type="button" id="dg-y" class="pri">Confirmar</button></div></dialog>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+import {getFirestore,collection,query,orderBy,limit,onSnapshot,doc,updateDoc,addDoc,serverTimestamp,writeBatch} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
+const fb=initializeApp({apiKey:'AIzaSyCKwscn2lWZKDkPh4-d0Fm8H-Rm1UvB8Zc',authDomain:'materiaisestudo-apoio.firebaseapp.com',projectId:'materiaisestudo-apoio',storageBucket:'materiaisestudo-apoio.firebasestorage.app',messagingSenderId:'812800791730',appId:'1:812800791730:web:a125ca45ca11c899d2e5ab'});
+const auth=getAuth(fb),db=getFirestore(fb);
+const GLOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const DISC={MAT01356:['ED','EQUAÇÕES DIF.'],MAT02207:['EE','EST. ECON.']};
+let U=[],M=[],R=[],C=[],LOG=[],subs=[],me=null;
+const S={st:'carregando',tab:'geral',curso:'todas',q:'',qm:''};
+const app=document.getElementById('app');
+const p=n=>(n<10?'0':'')+n;
+function fmt(ts){if(!ts||!ts.toDate)return '—';const d=ts.toDate();return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' às '+p(d.getHours())+':'+p(d.getMinutes())}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function bt(cls,txt,fn){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
+function cf(t,b,withInput,ok){const d=document.getElementById('dg');document.getElementById('dg-t').textContent=t;document.getElementById('dg-b').textContent=b;
+ const i=document.getElementById('dg-i');i.style.display=withInput?'block':'none';i.value='';i.placeholder='Motivo (fica no registro)';
+ document.getElementById('dg-y').onclick=()=>{d.close();ok(i.value.trim())};document.getElementById('dg-n').onclick=()=>d.close();d.showModal()}
+function erro(x){console.error(x);alert('Não foi possível concluir a ação. Veja o console do navegador.')}
+const ms=ts=>ts&&ts.toMillis?ts.toMillis():0;
+const desc=(a,b)=>ms(b.criadoEm)-ms(a.criadoEm);
+function user(uid){return U.find(u=>u.id===uid)}
+function inC(c){return S.curso==='todas'||c===S.curso}
+function tag(c){const x=DISC[c]||['',c];return el('span','tag '+x[0],x[1])}
+function abertas(){return R.filter(r=>{const m=M.find(x=>x.id===r.msg);return !r.resolvida&&m&&!m.removida&&inC(r.disc)})}
+function naoLidas(){return C.filter(c=>!c.lida&&inC(c.disc)).length}
+async function registrar(t){await addDoc(collection(db,'log'),{texto:t.slice(0,500),em:serverTimestamp()})}
+
+function render(){app.textContent='';
+ if(S.st!=='ok'){const l=el('div','login');l.appendChild(el('h1','','Administração dos fóruns'));
+  l.appendChild(el('p','','Acesso restrito ao administrador. Vale para as duas disciplinas.'));
+  if(S.st==='carregando')l.appendChild(el('p','muted','Carregando…'));
+  else if(S.st==='negado'){l.appendChild(el('p','','Esta conta não tem acesso ao painel.')).style.color='var(--danger)';l.appendChild(bt('','Sair',()=>signOut(auth)))}
+  else{const gb=bt('gbtn','',async()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,pr)}catch(x){if(x.code!=='auth/popup-closed-by-user')erro(x)}});gb.insertAdjacentHTML('afterbegin',GLOGO);gb.appendChild(el('span','','Entrar com o Google'));l.appendChild(gb);
+   l.appendChild(el('p','muted','Só a conta do administrador consegue ver os dados.')).style.marginTop='18px'}
+  app.appendChild(l);return}
+ const t=el('div','top');const a=el('div');a.appendChild(el('b','','Administração'));a.appendChild(el('span','muted mono',' · '+(me.email||'')));t.appendChild(a);
+ const sg=el('div','seg');[['todas','As duas'],['MAT01356','Equações Dif.'],['MAT02207','Estat. Econ.']].forEach(x=>{sg.appendChild(bt(S.curso===x[0]?'on':'',x[1],()=>{S.curso=x[0];render()}))});t.appendChild(sg);
+ t.appendChild(bt('sm','Sair',()=>signOut(auth)));app.appendChild(t);
+ const w=el('div','wrap');const tb=el('div','tabs');
+ [['geral','Visão geral'],['msgs','Mensagens'],['den','Denúncias'],['part','Participantes'],['contato','Fale conosco'],['termos','Termos de uso'],['log','Registro de ações']].forEach(x=>{const b=bt(S.tab===x[0]?'on':'',x[1],()=>{S.tab=x[0];render()});
+  if(x[0]==='den'&&abertas().length)b.appendChild(el('i','',String(abertas().length)));
+  if(x[0]==='contato'&&naoLidas())b.appendChild(el('i','',String(naoLidas())));tb.appendChild(b)});
+ w.appendChild(tb);({geral:vGeral,msgs:vMsgs,den:vDen,part:vPart,contato:vCt,termos:vTm,log:vLog})[S.tab](w);app.appendChild(w)}
+
+function vCt(w){w.appendChild(el('h2','','Mensagens do Fale conosco'));w.appendChild(el('div','muted','Visões e sugestões dos alunos sobre as disciplinas. Só você vê.')).style.marginBottom='16px';
+ const l=C.filter(c=>inC(c.disc)).sort(desc);if(!l.length){w.appendChild(el('div','empty','Nenhuma mensagem.'));return}
+ l.forEach(c=>{const b=el('div','msg'+(c.lida?' rm':''));const h=el('div','h');h.appendChild(tag(c.disc));h.appendChild(el('span','tag',(c.assunto||'').toUpperCase()));
+  h.appendChild(el('b','',c.nome));const u=user(c.uid);if(u)h.appendChild(el('span','muted mono',u.email));h.appendChild(el('span','when',fmt(c.criadoEm)));b.appendChild(h);
+  const tx=el('div','t',c.texto);tx.style.whiteSpace='pre-wrap';b.appendChild(tx);
+  const a=el('div','act');a.appendChild(bt('sm',c.lida?'Marcar como não lida':'Marcar como lida',()=>updateDoc(doc(db,'contato',c.id),{lida:!c.lida}).catch(erro)));b.appendChild(a);w.appendChild(b)})}
+
+const TERMOS=[['Respeito','Mantenha o respeito e a cordialidade com todos. Mensagens ofensivas ou desrespeitosas podem ser apagadas e a conta pode ser bloqueada.'],
+ ['Privacidade','Não é preciso fazer login para baixar os materiais. O login com Google só é necessário para participar do fórum e do Fale conosco. Só o administrador vê o seu e-mail, para moderação. Para os outros visitantes aparecem apenas o seu nome de usuário e as suas mensagens.'],
+ ['Sobre o site','Material feito por alunos, sem ligação oficial com a universidade ou com o professor.'],
+ ['Aceite','Ao criar seu nome de usuário você precisa marcar que leu e aceita estes termos. A data do aceite fica registrada.'],
+ ['Remoção','Para pedir a remoção de uma mensagem ou da sua conta, use a seção Fale conosco deste site.']];
+function vTm(w){w.appendChild(el('h2','','Termos de uso do fórum'));const n=U.filter(u=>u.termos&&u.termos.versao===1).length;
+ w.appendChild(el('div','muted','Versão 1 · '+n+' aceites registrados')).style.marginBottom='16px';
+ const b=el('div','msg');TERMOS.forEach(x=>{const q=el('p');q.style.margin='0 0 12px';q.appendChild(el('b','',x[0]+'. '));q.appendChild(document.createTextNode(x[1]));b.appendChild(q)});w.appendChild(b);
+ w.appendChild(el('div','muted','Este é o texto que o aluno vê no site. Cada aceite guarda a data, a hora e a versão dos termos. Se o texto mudar, a versão sobe e os alunos precisam aceitar de novo.'))}
+function card(n,l){const c=el('div','card');c.appendChild(el('div','n',String(n)));c.appendChild(el('div','l',l));return c}
+function vGeral(w){const us=U.filter(u=>S.curso==='todas'||(u.disciplinas||[]).includes(S.curso));const vis=M.filter(m=>inC(m.disc)&&!m.removida);
+ const g=el('div','cards');g.appendChild(card(us.length,'participantes'));g.appendChild(card(vis.filter(m=>!m.pai).length,'dúvidas'));
+ g.appendChild(card(vis.filter(m=>m.pai).length,'respostas'));g.appendChild(card(abertas().length,'denúncias abertas'));
+ g.appendChild(card(us.filter(u=>u.bloqueado).length,'bloqueados'));g.appendChild(card(naoLidas(),'Fale conosco não lidas'));w.appendChild(g);
+ w.appendChild(el('h2','','Últimas mensagens'));const last=vis.slice().sort(desc).slice(0,4);
+ if(!last.length)w.appendChild(el('div','empty','Nenhuma mensagem ainda.'));last.forEach(m=>w.appendChild(msgBox(m,true)))}
+function apagar(m,extra){cf('Apagar esta mensagem?','O texto é apagado e some do fórum para todos. A ação fica no registro.',true,async mo=>{
+ try{const b=writeBatch(db);b.update(doc(db,'mensagens',m.id),{texto:'',removida:true});(extra||[]).forEach(r=>b.update(doc(db,'denuncias',r.id),{resolvida:true}));await b.commit();
+  await registrar('Apagou mensagem de '+m.autorNome+' ('+(DISC[m.disc]||[m.disc])[0]+')'+(mo?' · '+mo:''))}catch(x){erro(x)}})}
+function msgBox(m,ro){const b=el('div','msg'+(m.removida?' rm':''));const h=el('div','h');h.appendChild(tag(m.disc));h.appendChild(el('b','',m.autorNome));
+ h.appendChild(el('span','muted',m.pai?'respondeu':'perguntou'));h.appendChild(el('span','when',fmt(m.criadoEm)));b.appendChild(h);
+ if(m.pai){const q=M.find(x=>x.id===m.pai);if(q)b.appendChild(el('div','ctx','Em resposta a: '+(q.removida?'[removida]':q.texto)))}
+ const tx=el('div','t',m.removida?'[mensagem removida pelo administrador]':m.texto);tx.style.whiteSpace='pre-wrap';b.appendChild(tx);
+ const u=user(m.autorUid);if(!ro&&!m.removida){const a=el('div','act');a.appendChild(bt('sm bad','Apagar mensagem',()=>apagar(m)));
+  if(u&&!u.bloqueado)a.appendChild(bt('sm bad','Bloquear '+u.nome,()=>blk(u)));b.appendChild(a)}return b}
+function blk(u){cf('Bloquear '+u.nome+'?','A pessoa continua podendo ler, mas não pode mais perguntar nem responder em nenhuma das duas disciplinas.',true,async mo=>{
+ try{await updateDoc(doc(db,'usuarios',u.id),{bloqueado:true});await registrar('Bloqueou '+u.nome+(mo?' (motivo: '+mo+')':''))}catch(x){erro(x)}})}
+function busca(w,key,ph){const bar=el('div','bar');const i=el('input');i.placeholder=ph;i.value=S[key];i.oninput=()=>{S[key]=i.value;const pos=i.selectionStart;render();const n=document.querySelector('.bar input');n.focus();n.setSelectionRange(pos,pos)};bar.appendChild(i);w.appendChild(bar)}
+function vMsgs(w){busca(w,'qm','Buscar por texto ou usuário');const q=S.qm.toLowerCase();
+ const l=M.filter(m=>inC(m.disc)&&(!q||(m.texto||'').toLowerCase().includes(q)||(m.autorNome||'').toLowerCase().includes(q))).sort(desc);
+ if(!l.length){w.appendChild(el('div','empty','Nenhuma mensagem encontrada.'));return}l.forEach(m=>w.appendChild(msgBox(m,false)))}
+function vDen(w){const l=abertas().sort(desc);if(!l.length){w.appendChild(el('div','empty','Nenhuma denúncia aberta.'));return}
+ l.forEach(r=>{const m=M.find(x=>x.id===r.msg);const b=msgBox(m,true);b.insertBefore(el('div','ctx','Denunciada por '+r.porNome+' em '+fmt(r.criadoEm)+' · motivo: '+r.motivo),b.children[1]);
+  const mesmas=R.filter(x=>x.msg===m.id&&!x.resolvida);
+  const a=el('div','act');a.appendChild(bt('sm bad','Apagar mensagem',()=>apagar(m,mesmas)));
+  const u=user(m.autorUid);if(u&&!u.bloqueado)a.appendChild(bt('sm bad','Bloquear '+u.nome,()=>blk(u)));
+  a.appendChild(bt('sm','Manter e dispensar',async()=>{try{await updateDoc(doc(db,'denuncias',r.id),{resolvida:true});await registrar('Dispensou denúncia sobre mensagem de '+m.autorNome)}catch(x){erro(x)}}));b.appendChild(a);w.appendChild(b)})}
+function vPart(w){busca(w,'q','Buscar por usuário ou e-mail');const q=S.q.toLowerCase();
+ const l=U.filter(u=>(S.curso==='todas'||(u.disciplinas||[]).includes(S.curso))&&(!q||(u.nome||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q))).sort(desc);
+ if(!l.length){w.appendChild(el('div','empty','Ninguém encontrado.'));return}
+ const t=el('table');const th=el('thead');const tr=el('tr');['USUÁRIO','E-MAIL','DISCIPLINAS','CADASTRO','ACEITE DOS TERMOS','MSGS','SITUAÇÃO',''].forEach(x=>tr.appendChild(el('th','',x)));th.appendChild(tr);t.appendChild(th);
+ const tbd=el('tbody');l.forEach(u=>{const r=el('tr');function td(lb,c){const d=el('td');d.setAttribute('data-l',lb);if(typeof c==='string')d.textContent=c;else d.appendChild(c);r.appendChild(d);return d}
+  td('Usuário',u.nome).style.fontWeight='500';td('E-mail',u.email||'').className='mono';const cc=el('span');(u.disciplinas||[]).forEach(c=>{cc.appendChild(tag(c));cc.appendChild(document.createTextNode(' '))});td('Disciplinas',cc);
+  td('Cadastro',fmt(u.criadoEm));td('Termos',u.termos?fmt(u.termos.em)+' (v'+u.termos.versao+')':'—');td('Msgs',String(M.filter(m=>m.autorUid===u.id&&!m.removida).length));
+  td('Situação',el('span','tag '+(u.bloqueado?'bl':'ok'),u.bloqueado?'BLOQUEADO':'ATIVO'));
+  td('',bt('sm'+(u.bloqueado?'':' bad'),u.bloqueado?'Desbloquear':'Bloquear',()=>{if(!u.bloqueado)blk(u);else cf('Desbloquear '+u.nome+'?','A pessoa volta a poder participar dos fóruns.',false,async()=>{try{await updateDoc(doc(db,'usuarios',u.id),{bloqueado:false});await registrar('Desbloqueou '+u.nome)}catch(x){erro(x)}})}));tbd.appendChild(r)});
+ t.appendChild(tbd);w.appendChild(t)}
+function vLog(w){w.appendChild(el('h2','','Registro de ações do administrador'));if(!LOG.length){w.appendChild(el('div','empty','Nenhuma ação registrada.'));return}
+ const l=el('div','log');LOG.forEach(x=>{const r=el('div');r.appendChild(el('span','w',fmt(x.em)));r.appendChild(el('span','',x.texto));l.appendChild(r)});w.appendChild(l)}
+
+let pend=0;function refresh(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;if(document.activeElement&&document.activeElement.tagName==='INPUT'&&S.tab!=='msgs'&&S.tab!=='part')return;render()})}
+function ouvir(q,set,first){return onSnapshot(q,s=>{set(s.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:'estimate'}))));if(first)first();refresh()},x=>{console.error(x);if(x.code==='permission-denied'){S.st='negado';subs.forEach(f=>f());subs=[];render()}})}
+onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];U=M=R=C=LOG=[];me=u;
+ if(!u){S.st='fora';render();return}
+ S.st='carregando';render();
+ subs.push(ouvir(query(collection(db,'log'),orderBy('em','desc'),limit(300)),v=>{LOG=v},()=>{if(S.st==='carregando'){S.st='ok'}}));
+ subs.push(ouvir(query(collection(db,'usuarios')),v=>{U=v}));
+ subs.push(ouvir(query(collection(db,'mensagens'),orderBy('criadoEm','desc'),limit(2000)),v=>{M=v}));
+ subs.push(ouvir(query(collection(db,'denuncias'),orderBy('criadoEm','desc'),limit(1000)),v=>{R=v}));
+ subs.push(ouvir(query(collection(db,'contato'),orderBy('criadoEm','desc'),limit(1000)),v=>{C=v}))});
+render();
+</script>
+</body></html>
