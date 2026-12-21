@@ -94,7 +94,7 @@ const desc=(a,b)=>ms(b.criadoEm)-ms(a.criadoEm);
 function user(uid){return U.find(u=>u.id===uid)}
 function inC(c){return S.curso==='todas'||c===S.curso}
 function tag(c){const x=DISC[c]||['',c];return el('span','tag '+x[0],x[1])}
-function abertas(){return R.filter(r=>{const m=M.find(x=>x.id===r.msg);return !r.resolvida&&m&&!m.removida&&inC(r.disc)})}
+function denNaoLidas(){return C.filter(c=>!c.lida&&c.assunto==='Denúncia'&&inC(c.disc)).length}
 function naoLidas(){return C.filter(c=>!c.lida&&inC(c.disc)).length}
 async function registrar(t){await addDoc(collection(db,'log'),{texto:t.slice(0,500),em:serverTimestamp()})}
 
@@ -110,14 +110,13 @@ function render(){app.textContent='';
  const sg=el('div','seg');[['todas','As duas'],['MAT01356','Equações Dif.'],['MAT02207','Estat. Econ.']].forEach(x=>{sg.appendChild(bt(S.curso===x[0]?'on':'',x[1],()=>{S.curso=x[0];render()}))});t.appendChild(sg);
  t.appendChild(bt('sm','Sair',()=>signOut(auth)));app.appendChild(t);
  const w=el('div','wrap');const tb=el('div','tabs');
- [['geral','Visão geral'],['msgs','Mensagens'],['den','Denúncias'],['part','Participantes'],['contato','Fale conosco'],['termos','Termos de uso'],['log','Registro de ações']].forEach(x=>{const b=bt(S.tab===x[0]?'on':'',x[1],()=>{S.tab=x[0];render()});
-  if(x[0]==='den'&&abertas().length)b.appendChild(el('i','',String(abertas().length)));
+ [['geral','Visão geral'],['msgs','Mensagens'],['part','Participantes'],['contato','Fale conosco'],['termos','Termos de uso'],['log','Registro de ações']].forEach(x=>{const b=bt(S.tab===x[0]?'on':'',x[1],()=>{S.tab=x[0];render()});
   if(x[0]==='contato'&&naoLidas())b.appendChild(el('i','',String(naoLidas())));tb.appendChild(b)});
- w.appendChild(tb);({geral:vGeral,msgs:vMsgs,den:vDen,part:vPart,contato:vCt,termos:vTm,log:vLog})[S.tab](w);app.appendChild(w)}
+ w.appendChild(tb);({geral:vGeral,msgs:vMsgs,part:vPart,contato:vCt,termos:vTm,log:vLog})[S.tab](w);app.appendChild(w)}
 
-function vCt(w){w.appendChild(el('h2','','Mensagens do Fale conosco'));w.appendChild(el('div','muted','Visões e sugestões dos alunos sobre as disciplinas. Só você vê.')).style.marginBottom='16px';
+function vCt(w){w.appendChild(el('h2','','Mensagens do Fale conosco'));w.appendChild(el('div','muted','Sugestões, elogios, problemas e denúncias de mensagens do fórum. Só você vê. Para tratar uma denúncia, ache a mensagem na aba Mensagens (busca por texto ou usuário) e apague ou bloqueie por lá.')).style.marginBottom='16px';
  const l=C.filter(c=>inC(c.disc)).sort(desc);if(!l.length){w.appendChild(el('div','empty','Nenhuma mensagem.'));return}
- l.forEach(c=>{const b=el('div','msg'+(c.lida?' rm':''));const h=el('div','h');h.appendChild(tag(c.disc));h.appendChild(el('span','tag',(c.assunto||'').toUpperCase()));
+ l.forEach(c=>{const b=el('div','msg'+(c.lida?' rm':''));const h=el('div','h');h.appendChild(tag(c.disc));h.appendChild(el('span','tag'+(c.assunto==='Denúncia'?' bl':''),(c.assunto||'').toUpperCase()));
   h.appendChild(el('b','',c.nome));const u=user(c.uid);if(u)h.appendChild(el('span','muted mono',u.email));h.appendChild(el('span','when',fmt(c.criadoEm)));b.appendChild(h);
   const tx=el('div','t',c.texto);tx.style.whiteSpace='pre-wrap';b.appendChild(tx);
   const a=el('div','act');a.appendChild(bt('sm',c.lida?'Marcar como não lida':'Marcar como lida',()=>updateDoc(doc(db,'contato',c.id),{lida:!c.lida}).catch(erro)));b.appendChild(a);w.appendChild(b)})}
@@ -134,12 +133,12 @@ function vTm(w){w.appendChild(el('h2','','Termos de uso do fórum'));const n=U.f
 function card(n,l){const c=el('div','card');c.appendChild(el('div','n',String(n)));c.appendChild(el('div','l',l));return c}
 function vGeral(w){const us=U.filter(u=>S.curso==='todas'||(u.disciplinas||[]).includes(S.curso));const vis=M.filter(m=>inC(m.disc)&&!m.removida);
  const g=el('div','cards');g.appendChild(card(us.length,'participantes'));g.appendChild(card(vis.filter(m=>!m.pai).length,'dúvidas'));
- g.appendChild(card(vis.filter(m=>m.pai).length,'respostas'));g.appendChild(card(abertas().length,'denúncias abertas'));
+ g.appendChild(card(vis.filter(m=>m.pai).length,'respostas'));g.appendChild(card(denNaoLidas(),'denúncias não lidas'));
  g.appendChild(card(us.filter(u=>u.bloqueado).length,'bloqueados'));g.appendChild(card(naoLidas(),'Fale conosco não lidas'));w.appendChild(g);
  w.appendChild(el('h2','','Últimas mensagens'));const last=vis.slice().sort(desc).slice(0,4);
  if(!last.length)w.appendChild(el('div','empty','Nenhuma mensagem ainda.'));last.forEach(m=>w.appendChild(msgBox(m,true)))}
-function apagar(m,extra){cf('Apagar esta mensagem?','O texto é apagado e some do fórum para todos. A ação fica no registro.',true,async mo=>{
- try{const b=writeBatch(db);b.update(doc(db,'mensagens',m.id),{texto:'',removida:true});(extra||[]).forEach(r=>b.update(doc(db,'denuncias',r.id),{resolvida:true}));await b.commit();
+function apagar(m){cf('Apagar esta mensagem?','O texto é apagado e some do fórum para todos. A ação fica no registro.',true,async mo=>{
+ try{const b=writeBatch(db);b.update(doc(db,'mensagens',m.id),{texto:'',removida:true});await b.commit();
   await registrar('Apagou mensagem de '+m.autorNome+' ('+(DISC[m.disc]||[m.disc])[0]+')'+(mo?' · '+mo:''))}catch(x){erro(x)}})}
 function msgBox(m,ro){const b=el('div','msg'+(m.removida?' rm':''));const h=el('div','h');h.appendChild(tag(m.disc));h.appendChild(el('b','',m.autorNome));
  h.appendChild(el('span','muted',m.pai?'respondeu':'perguntou'));h.appendChild(el('span','when',fmt(m.criadoEm)));b.appendChild(h);
@@ -153,12 +152,6 @@ function busca(w,key,ph){const bar=el('div','bar');const i=el('input');i.placeho
 function vMsgs(w){busca(w,'qm','Buscar por texto ou usuário');const q=S.qm.toLowerCase();
  const l=M.filter(m=>inC(m.disc)&&(!q||(m.texto||'').toLowerCase().includes(q)||(m.autorNome||'').toLowerCase().includes(q))).sort(desc);
  if(!l.length){w.appendChild(el('div','empty','Nenhuma mensagem encontrada.'));return}l.forEach(m=>w.appendChild(msgBox(m,false)))}
-function vDen(w){const l=abertas().sort(desc);if(!l.length){w.appendChild(el('div','empty','Nenhuma denúncia aberta.'));return}
- l.forEach(r=>{const m=M.find(x=>x.id===r.msg);const b=msgBox(m,true);b.insertBefore(el('div','ctx','Denunciada por '+r.porNome+' em '+fmt(r.criadoEm)+' · motivo: '+r.motivo),b.children[1]);
-  const mesmas=R.filter(x=>x.msg===m.id&&!x.resolvida);
-  const a=el('div','act');a.appendChild(bt('sm bad','Apagar mensagem',()=>apagar(m,mesmas)));
-  const u=user(m.autorUid);if(u&&!u.bloqueado)a.appendChild(bt('sm bad','Bloquear '+u.nome,()=>blk(u)));
-  a.appendChild(bt('sm','Manter e dispensar',async()=>{try{await updateDoc(doc(db,'denuncias',r.id),{resolvida:true});await registrar('Dispensou denúncia sobre mensagem de '+m.autorNome)}catch(x){erro(x)}}));b.appendChild(a);w.appendChild(b)})}
 function vPart(w){busca(w,'q','Buscar por usuário ou e-mail');const q=S.q.toLowerCase();
  const l=U.filter(u=>(S.curso==='todas'||(u.disciplinas||[]).includes(S.curso))&&(!q||(u.nome||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q))).sort(desc);
  if(!l.length){w.appendChild(el('div','empty','Ninguém encontrado.'));return}
@@ -180,7 +173,6 @@ onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];U=M=R=C=LOG=[];me=u;
  subs.push(ouvir(query(collection(db,'log'),orderBy('em','desc'),limit(300)),v=>{LOG=v},()=>{if(S.st==='carregando'){S.st='ok'}}));
  subs.push(ouvir(query(collection(db,'usuarios')),v=>{U=v}));
  subs.push(ouvir(query(collection(db,'mensagens'),orderBy('criadoEm','desc'),limit(2000)),v=>{M=v}));
- subs.push(ouvir(query(collection(db,'denuncias'),orderBy('criadoEm','desc'),limit(1000)),v=>{R=v}));
  subs.push(ouvir(query(collection(db,'contato'),orderBy('criadoEm','desc'),limit(1000)),v=>{C=v}))});
 render();
 </script>
